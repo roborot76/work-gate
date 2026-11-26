@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gate test">
+<title>Work Gate test</title>
+<style>
+  :root { --ink:#0E1116; --panel:#171B22; --edge:#2A303A; --blue:#3D8BFF; --amber:#FFB020;
+          --red:#FF4D4D; --green:#3DD68C; --chalk:#F2F4F7; --muted:#9AA3AF; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:20px; background:var(--ink); color:var(--chalk);
+         font:17px -apple-system, system-ui, sans-serif; max-width:560px; margin:0 auto; }
+  h1 { font-size:28px; margin:8px 0 4px; }
+  .sub { color:var(--muted); margin:0 0 16px; }
+  .card { background:var(--panel); border:2px solid var(--edge); border-radius:12px; padding:16px; margin-top:14px; }
+  .card.flag { border-color:var(--amber); }
+  .label { font-size:13px; font-weight:800; letter-spacing:.08em; color:var(--muted); text-transform:uppercase; margin-bottom:8px; }
+  .row { display:flex; justify-content:space-between; gap:12px; padding:6px 0; border-bottom:1px solid var(--edge); }
+  .row:last-child { border-bottom:0; }
+  .row span:first-child { color:var(--muted); }
+  .row span:last-child { font-weight:700; text-align:right; }
+  .ok { color:var(--green); } .bad { color:var(--red); }
+  input { width:100%; min-height:56px; border-radius:10px; border:2px solid var(--edge); background:var(--ink);
+          color:var(--chalk); font-size:20px; padding:0 14px; margin-top:6px; }
+  button { width:100%; min-height:60px; border-radius:10px; border:0; margin-top:12px; font-size:19px;
+           font-weight:800; background:var(--blue); color:#fff; }
+  button.outline { background:none; border:2px solid var(--edge); color:var(--muted); }
+  button:disabled { opacity:.4; }
+  .secret { font:700 24px ui-monospace, Menlo, monospace; word-break:break-all; margin-top:8px; }
+</style>
+</head>
+<body>
+<h1>Work Gate test</h1>
+<p class="sub">Proves Face ID can lock and unlock a secret on this phone. Nothing leaves the phone.</p>
+
+<div class="card">
+  <div class="label">This phone</div>
+  <div class="row"><span>Opened from home screen</span><span id="standalone">–</span></div>
+  <div class="row"><span>Passkeys available</span><span id="webauthn">–</span></div>
+  <div class="row"><span>Test secret saved</span><span id="saved">–</span></div>
+</div>
+
+<div class="card" id="setupCard">
+  <div class="label">Step 1 · Lock a test secret</div>
+  <div class="sub" style="margin:0">Type any test text (not your real password).</div>
+  <input id="secretIn" placeholder="test-1234" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <button id="setupBtn">Lock with Face ID</button>
+</div>
+
+<div class="card">
+  <div class="label">Step 2 · Close the app, open it again, then</div>
+  <button id="unlockBtn">Unlock with Face ID</button>
+  <div id="secretOut" class="secret"></div>
+</div>
+
+<div class="card" id="resultCard">
+  <div class="label">Result</div>
+  <div class="row"><span>Face ID key (PRF)</span><span id="prf">–</span></div>
+  <div class="row"><span>Last step</span><span id="status">–</span></div>
+</div>
+
+<button class="outline" id="clearBtn">Clear test</button>
+
+<script>
+// Fixed salt: the passkey turns it into the same 32-byte key every time.
+const SALT = new TextEncoder().encode('work-gate/key/v1');
+const $ = id => document.getElementById(id);
+const rand = n => crypto.getRandomValues(new Uint8Array(n));
+
+// ---- storage on this phone: raw bytes in IndexedDB ----
+function db() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('workgate-test', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function kv(mode, fn) {
+  const d = await db();
+  return new Promise((res, rej) => {
+    const tx = d.transaction('kv', mode);
+    const req = fn(tx.objectStore('kv'));
+    tx.oncomplete = () => res(req ? req.result : undefined);
+    tx.onerror = () => rej(tx.error);
+  });
+}
+const load = () => kv('readonly', s => s.get('vault'));
+const store = v => kv('readwrite', s => s.put(v, 'vault'));
+const wipe = () => kv('readwrite', s => s.delete('vault'));
+
+function setStatus(text, good) {
+  $('status').textContent = text;
+  $('status').className = good === true ? 'ok' : good === false ? 'bad' : '';
+  $('resultCard').classList.toggle('flag', good === false);
+}
+
+// ---- Face ID: ask the passkey for its 32-byte key ----
+async function faceIdKey(credId) {
+  const res = await navigator.credentials.get({ publicKey: {
+    challenge: rand(32),
+    allowCredentials: [{ type: 'public-key', id: credId }],
+    userVerification: 'required',
+    timeout: 60000,
+    extensions: { prf: { eval: { first: SALT } } }
+  }});
+  const prf = res.getClientExtensionResults().prf;
+  if (!prf || !prf.results || !prf.results.first) throw new Error('this passkey gave no key (PRF not supported)');
+  $('prf').textContent = 'yes'; $('prf').className = 'ok';
+  return crypto.subtle.importKey('raw', prf.results.first, 'AES-GCM', false, ['encrypt', 'decrypt']);
+}
+
+$('setupBtn').onclick = async () => {
+  const text = $('secretIn').value;
+  if (!text) { setStatus('type a test text first', false); return; }
+  try {
+    setStatus('creating passkey…');
+    const cred = await navigator.credentials.create({ publicKey: {
+      rp: { name: 'Work Gate' },
+      user: { id: rand(16), name: 'work-gate', displayName: 'Work Gate' },
+      challenge: rand(32),
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+      authenticatorSelection: { residentKey: 'required', userVerification: 'required' },
+      timeout: 60000,
+      extensions: { prf: { eval: { first: SALT } } }
+    }});
+    const ext = cred.getClientExtensionResults().prf;
+    if (!ext || !ext.enabled) {
+      $('prf').textContent = 'no'; $('prf').className = 'bad';
+      setStatus('passkey made, but it cannot give a key (PRF off)', false); return;
+    }
+    const credId = new Uint8Array(cred.rawId);
+    setStatus('Face ID again to lock the text…');
+    const key = await faceIdKey(credId);
+    const iv = rand(12);
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(text)));
+    await store({ credId: credId.buffer, iv: iv.buffer, ct: ct.buffer, saved: new Date().toISOString() });
+    $('secretIn').value = '';
+    await refresh();
+    setStatus('locked. Now close the app and open it again.', true);
+  } catch (e) {
+    setStatus(String(e && (e.message || e.name) || e), false);
+  }
+};
+
+$('unlockBtn').onclick = async () => {
+  $('secretOut').textContent = '';
+  try {
+    const v = await load();
+    if (!v) { setStatus('nothing saved yet: do step 1', false); return; }
+    const key = await faceIdKey(new Uint8Array(v.credId));
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(v.iv) }, key, new Uint8Array(v.ct));
+    $('secretOut').textContent = new TextDecoder().decode(pt);
+    setStatus('unlocked with Face ID', true);
+  } catch (e) {
+    setStatus(String(e && (e.message || e.name) || e), false);
+  }
+};
+
+$('clearBtn').onclick = async () => {
+  await wipe(); $('secretOut').textContent = ''; await refresh(); setStatus('test cleared');
+};
+
+async function refresh() {
+  $('standalone').textContent = navigator.standalone ? 'yes' : 'no (Safari)';
+  const ok = !!(window.PublicKeyCredential && navigator.credentials);
+  $('webauthn').textContent = ok ? 'yes' : 'no';
+  $('webauthn').className = ok ? 'ok' : 'bad';
+  const v = await load().catch(() => null);
+  $('saved').textContent = v ? 'yes · ' + new Date(v.saved).toLocaleString() : 'no';
+}
+refresh();
+</script>
+</body>
+</html>
