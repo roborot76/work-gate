@@ -4,80 +4,99 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Gate test">
-<title>Work Gate test</title>
+<meta name="apple-mobile-web-app-title" content="WorkGate">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#00184A">
+<title>WorkGate</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-  :root { --ink:#0E1116; --panel:#171B22; --edge:#2A303A; --blue:#3D8BFF; --amber:#FFB020;
-          --red:#FF4D4D; --green:#3DD68C; --chalk:#F2F4F7; --muted:#9AA3AF; }
-  * { box-sizing:border-box; }
-  body { margin:0; padding:20px; background:var(--ink); color:var(--chalk);
-         font:17px -apple-system, system-ui, sans-serif; max-width:560px; margin:0 auto; }
-  h1 { font-size:28px; margin:8px 0 4px; }
-  .sub { color:var(--muted); margin:0 0 16px; }
-  .card { background:var(--panel); border:2px solid var(--edge); border-radius:12px; padding:16px; margin-top:14px; }
-  .card.flag { border-color:var(--amber); }
-  .label { font-size:13px; font-weight:800; letter-spacing:.08em; color:var(--muted); text-transform:uppercase; margin-bottom:8px; }
-  .row { display:flex; justify-content:space-between; gap:12px; padding:6px 0; border-bottom:1px solid var(--edge); }
-  .row:last-child { border-bottom:0; }
-  .row span:first-child { color:var(--muted); }
-  .row span:last-child { font-weight:700; text-align:right; }
-  .ok { color:var(--green); } .bad { color:var(--red); }
-  input { width:100%; min-height:56px; border-radius:10px; border:2px solid var(--edge); background:var(--ink);
-          color:var(--chalk); font-size:20px; padding:0 14px; margin-top:6px; }
-  button { width:100%; min-height:60px; border-radius:10px; border:0; margin-top:12px; font-size:19px;
-           font-weight:800; background:var(--blue); color:#fff; }
-  button.outline { background:none; border:2px solid var(--edge); color:var(--muted); }
-  button:disabled { opacity:.4; }
-  .secret { font:700 24px ui-monospace, Menlo, monospace; word-break:break-all; margin-top:8px; }
+  :root { --bg:#050B1A; --card:#0E1830; --fill:#16233F; --stroke:#1E2D4D; --text:#F1F4F9; --sub:#8FA1C4;
+          --blue:#3D8BFF; --red:#FF4D57; --amber:#FFB020; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; background:var(--bg); color:var(--text); font:16px -apple-system, system-ui, sans-serif; }
+  .hdr { background:linear-gradient(135deg,#00184A,#0A4DB5); padding:calc(env(safe-area-inset-top) + 16px) 20px 22px;
+         display:flex; align-items:center; gap:12px; color:#fff; }
+  .hdr .ic { width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,.16); display:flex;
+             align-items:center; justify-content:center; font-size:22px; }
+  .hdr .t { font:800 24px ui-rounded, -apple-system, sans-serif; }
+  .hdr .s { font-size:11px; font-weight:700; letter-spacing:1.6px; opacity:.7; }
+  .pill { margin-left:auto; font-size:12px; font-weight:800; letter-spacing:.8px; padding:6px 10px; border-radius:20px; color:#fff; }
+  main { padding:16px 16px 60px; max-width:560px; margin:0 auto; display:flex; flex-direction:column; gap:16px; }
+  .card { background:var(--card); border:1px solid var(--stroke); border-radius:20px; padding:18px; }
+  .sec { display:flex; justify-content:space-between; font-size:12px; font-weight:800; letter-spacing:1.2px; color:var(--sub); margin-bottom:12px; }
+  .muted { color:var(--sub); font-size:15px; line-height:1.4; }
+  .status { display:flex; gap:22px; align-items:center; }
+  .ring { position:relative; width:128px; height:128px; flex:none; }
+  .ring svg { transform:rotate(-90deg); }
+  .ring .n { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .ring .n b { font:800 38px ui-rounded, -apple-system, sans-serif; }
+  .ring .n span { font-size:10px; font-weight:800; letter-spacing:1.2px; color:var(--sub); }
+  .info div { margin-bottom:12px; } .info div:last-child { margin-bottom:0; }
+  .info .l { font-size:11px; font-weight:800; letter-spacing:1px; color:var(--sub); }
+  .info .v { font-size:16px; font-weight:700; margin-top:2px; }
+  .btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:52px; border-radius:14px;
+         border:0; font:700 16px -apple-system, system-ui, sans-serif; cursor:pointer; color:#fff; background:var(--blue); }
+  .btn.sec2 { background:var(--fill); color:var(--text); border:1px solid var(--stroke); }
+  .btn.danger { background:var(--red); }
+  .btn:disabled { opacity:.35; }
+  .row2 { display:flex; gap:12px; margin-top:12px; } .row3 { display:flex; gap:10px; margin-top:12px; }
+  .locked { text-align:center; padding:8px 0 14px; }
+  .locked .big { font-size:36px; } .locked b { display:block; margin-top:6px; font-size:17px; }
+  .blk { display:flex; align-items:center; gap:12px; background:var(--fill); border-radius:14px; padding:10px 14px; margin-bottom:8px; }
+  .blk .num { width:22px; height:22px; border-radius:50%; color:#fff; font:700 11px ui-rounded, sans-serif;
+              display:flex; align-items:center; justify-content:center; flex:none; }
+  .blk .chars { flex:1; text-align:center; font:700 26px ui-monospace, Menlo, monospace; letter-spacing:3px; }
+  .blk .lk { width:16px; font-size:12px; text-align:center; }
+  .legend { display:flex; gap:16px; justify-content:center; font-size:12px; color:var(--sub); margin-top:4px; }
+  .legend i { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; }
+  .c-d { color:var(--blue); } .c-s { color:var(--red); }
+  .step { display:flex; gap:10px; align-items:flex-start; margin:12px 0; font-size:15px; }
+  .step .sn { width:22px; height:22px; border-radius:50%; background:var(--blue); color:#fff; font:700 12px sans-serif;
+              display:flex; align-items:center; justify-content:center; flex:none; }
+  label.f { display:block; font-size:12px; font-weight:800; letter-spacing:1px; color:var(--sub); margin:14px 0 6px; }
+  .inp { display:flex; gap:8px; }
+  input { width:100%; min-height:50px; border-radius:12px; border:1px solid var(--stroke); background:var(--fill); color:var(--text);
+          font-size:17px; padding:0 14px; }
+  .eye { width:56px; flex:none; border-radius:12px; border:1px solid var(--stroke); background:var(--fill); color:var(--text); font-size:20px; }
+  .note { font-size:13px; color:var(--sub); margin-top:10px; line-height:1.4; }
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.6); display:flex; align-items:flex-end; z-index:30; }
+  .sheet { background:var(--card); width:100%; padding:22px 18px calc(env(safe-area-inset-bottom) + 22px); border-radius:20px 20px 0 0; }
+  .sheet h3 { margin:0 0 8px; font-size:20px; }
+  .toast { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 24px); transform:translateX(-50%);
+           background:#fff; color:#0A1A3C; font-weight:700; padding:12px 18px; border-radius:24px; z-index:40; white-space:nowrap; }
+  .shield { position:fixed; inset:0; background:linear-gradient(135deg,#00184A,#0A4DB5); z-index:50; display:flex;
+            flex-direction:column; align-items:center; justify-content:center; color:#fff; font:800 24px ui-rounded, sans-serif; gap:12px; }
 </style>
 </head>
 <body>
-<h1>Work Gate test</h1>
-<p class="sub">Proves Face ID can lock and unlock a secret on this phone. Nothing leaves the phone.</p>
-
-<div class="card">
-  <div class="label">This phone</div>
-  <div class="row"><span>Opened from home screen</span><span id="standalone">–</span></div>
-  <div class="row"><span>Passkeys available</span><span id="webauthn">–</span></div>
-  <div class="row"><span>Test secret saved</span><span id="saved">–</span></div>
-</div>
-
-<div class="card" id="setupCard">
-  <div class="label">Step 1 · Lock a test secret</div>
-  <div class="sub" style="margin:0">Type any test text (not your real password).</div>
-  <input id="secretIn" placeholder="test-1234" autocomplete="off" autocapitalize="off" spellcheck="false">
-  <button id="setupBtn">Lock with Face ID</button>
-</div>
-
-<div class="card">
-  <div class="label">Step 2 · Close the app, open it again, then</div>
-  <button id="unlockBtn">Unlock with Face ID</button>
-  <div id="secretOut" class="secret"></div>
-</div>
-
-<div class="card" id="resultCard">
-  <div class="label">Result</div>
-  <div class="row"><span>Face ID key (PRF)</span><span id="prf">–</span></div>
-  <div class="row"><span>Last step</span><span id="status">–</span></div>
-</div>
-
-<button class="outline" id="clearBtn">Clear test</button>
+<div id="app"></div>
+<div id="overlay"></div>
 
 <script>
-// Fixed salt: the passkey turns it into the same 32-byte key every time.
-const SALT = new TextEncoder().encode('work-gate/key/v1');
-const $ = id => document.getElementById(id);
-const rand = n => crypto.getRandomValues(new Uint8Array(n));
+// ===========================================================================
+// WorkGate (web). Same rules as the Xcode app.
+const ROTATION_DAYS = 85, AUTO_HIDE = 60;
+const CORE = 12, BLOCK = 4, MIN_LEN = 16, MAX_LEN = 32;
+const UPPERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';   // no I, O
+const LOWERS = 'abcdefghijkmnopqrstuvwxyz';  // no l
+const DIGITS = '23456789';                   // no 0, 1
+const SYMBOLS = '!@#$%^&*()_+-=';
+const ALL = UPPERS + LOWERS + DIGITS + SYMBOLS;
 
-// ---- storage on this phone: raw bytes in IndexedDB ----
+// ===========================================================================
+// Storage on this phone only (IndexedDB, raw bytes). Nothing is ever sent anywhere.
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const te = new TextEncoder(), td = new TextDecoder();
+const rand = n => crypto.getRandomValues(new Uint8Array(n));
+let dbp;
 function db() {
-  return new Promise((res, rej) => {
-    const r = indexedDB.open('workgate-test', 1);
+  return dbp || (dbp = new Promise((res, rej) => {
+    const r = indexedDB.open('workgate', 1);
     r.onupgradeneeded = () => r.result.createObjectStore('kv');
     r.onsuccess = () => res(r.result);
     r.onerror = () => rej(r.error);
-  });
+  }));
 }
 async function kv(mode, fn) {
   const d = await db();
@@ -88,91 +107,329 @@ async function kv(mode, fn) {
     tx.onerror = () => rej(tx.error);
   });
 }
-const load = () => kv('readonly', s => s.get('vault'));
-const store = v => kv('readwrite', s => s.put(v, 'vault'));
-const wipe = () => kv('readwrite', s => s.delete('vault'));
+const get = k => kv('readonly', s => s.get(k));
+const put = (k, v) => kv('readwrite', s => s.put(v, k));
+const del = k => kv('readwrite', s => s.delete(k));
 
-function setStatus(text, good) {
-  $('status').textContent = text;
-  $('status').className = good === true ? 'ok' : good === false ? 'bad' : '';
-  $('resultCard').classList.toggle('flag', good === false);
-}
+// ===========================================================================
+// Locking, like the iPhone Keychain:
+//  - saving a secret needs no Face ID (it is sealed with a public key),
+//  - reading one needs Face ID (the private key is itself locked by a key that
+//    only your passkey gives out, after Face ID).
+const SALT = te.encode('work-gate/vault/v1');
 
-// ---- Face ID: ask the passkey for its 32-byte key ----
+class Cancelled extends Error {}
+
 async function faceIdKey(credId) {
-  const res = await navigator.credentials.get({ publicKey: {
-    challenge: rand(32),
-    allowCredentials: [{ type: 'public-key', id: credId }],
-    userVerification: 'required',
-    timeout: 60000,
-    extensions: { prf: { eval: { first: SALT } } }
-  }});
+  let res;
+  try {
+    res = await navigator.credentials.get({ publicKey: {
+      challenge: rand(32), allowCredentials: [{ type: 'public-key', id: credId }],
+      userVerification: 'required', timeout: 60000,
+      extensions: { prf: { eval: { first: SALT } } } } });
+  } catch (e) {
+    if (e && (e.name === 'NotAllowedError' || e.name === 'AbortError')) throw new Cancelled();
+    throw e;
+  }
   const prf = res.getClientExtensionResults().prf;
-  if (!prf || !prf.results || !prf.results.first) throw new Error('this passkey gave no key (PRF not supported)');
-  $('prf').textContent = 'yes'; $('prf').className = 'ok';
+  if (!prf || !prf.results || !prf.results.first) throw new Error('Face ID did not give a key (passkey PRF not available).');
   return crypto.subtle.importKey('raw', prf.results.first, 'AES-GCM', false, ['encrypt', 'decrypt']);
 }
 
-$('setupBtn').onclick = async () => {
-  const text = $('secretIn').value;
-  if (!text) { setStatus('type a test text first', false); return; }
+async function setUpFaceId() {
+  let cred;
   try {
-    setStatus('creating passkey…');
-    const cred = await navigator.credentials.create({ publicKey: {
-      rp: { name: 'Work Gate' },
-      user: { id: rand(16), name: 'work-gate', displayName: 'Work Gate' },
+    cred = await navigator.credentials.create({ publicKey: {
+      rp: { name: 'WorkGate' },
+      user: { id: rand(16), name: 'WorkGate', displayName: 'WorkGate' },
       challenge: rand(32),
       pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
       authenticatorSelection: { residentKey: 'required', userVerification: 'required' },
-      timeout: 60000,
-      extensions: { prf: { eval: { first: SALT } } }
-    }});
-    const ext = cred.getClientExtensionResults().prf;
-    if (!ext || !ext.enabled) {
-      $('prf').textContent = 'no'; $('prf').className = 'bad';
-      setStatus('passkey made, but it cannot give a key (PRF off)', false); return;
-    }
-    const credId = new Uint8Array(cred.rawId);
-    setStatus('Face ID again to lock the text…');
-    const key = await faceIdKey(credId);
-    const iv = rand(12);
-    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(text)));
-    await store({ credId: credId.buffer, iv: iv.buffer, ct: ct.buffer, saved: new Date().toISOString() });
-    $('secretIn').value = '';
-    await refresh();
-    setStatus('locked. Now close the app and open it again.', true);
+      timeout: 60000, extensions: { prf: { eval: { first: SALT } } } } });
   } catch (e) {
-    setStatus(String(e && (e.message || e.name) || e), false);
+    if (e && (e.name === 'NotAllowedError' || e.name === 'AbortError')) throw new Cancelled();
+    throw e;
   }
-};
+  const ext = cred.getClientExtensionResults().prf;
+  if (!ext || !ext.enabled) throw new Error('This passkey cannot give a key (PRF off).');
+  const credId = new Uint8Array(cred.rawId);
+  const lockKey = await faceIdKey(credId);
+  const pair = await crypto.subtle.generateKey(
+    { name: 'RSA-OAEP', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
+    true, ['encrypt', 'decrypt']);
+  const pkcs8 = await crypto.subtle.exportKey('pkcs8', pair.privateKey);
+  const iv = rand(12);
+  const privCt = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, lockKey, pkcs8);
+  const spki = await crypto.subtle.exportKey('spki', pair.publicKey);
+  await put('vault', { credId: credId.buffer, spki, privIv: iv.buffer, privCt });
+}
 
-$('unlockBtn').onclick = async () => {
-  $('secretOut').textContent = '';
-  try {
-    const v = await load();
-    if (!v) { setStatus('nothing saved yet: do step 1', false); return; }
-    const key = await faceIdKey(new Uint8Array(v.credId));
-    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(v.iv) }, key, new Uint8Array(v.ct));
-    $('secretOut').textContent = new TextDecoder().decode(pt);
-    setStatus('unlocked with Face ID', true);
-  } catch (e) {
-    setStatus(String(e && (e.message || e.name) || e), false);
-  }
-};
+async function seal(text) {
+  const v = await get('vault');
+  const pub = await crypto.subtle.importKey('spki', v.spki, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt']);
+  const aes = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt']);
+  const iv = rand(12);
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aes, te.encode(text));
+  const wk = await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, pub, await crypto.subtle.exportKey('raw', aes));
+  return { wk, iv: iv.buffer, ct };
+}
 
-$('clearBtn').onclick = async () => {
-  await wipe(); $('secretOut').textContent = ''; await refresh(); setStatus('test cleared');
-};
+async function unlockReader() {          // one Face ID
+  const v = await get('vault');
+  const lockKey = await faceIdKey(new Uint8Array(v.credId));
+  const pkcs8 = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(v.privIv) }, lockKey, v.privCt);
+  return crypto.subtle.importKey('pkcs8', pkcs8, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['decrypt']);
+}
+async function open(priv, sealed) {
+  const raw = await crypto.subtle.decrypt({ name: 'RSA-OAEP' }, priv, sealed.wk);
+  const aes = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+  return td.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(sealed.iv) }, aes, sealed.ct));
+}
+
+// ===========================================================================
+// State
+const st = { hasVault: false, hasStored: false, hasPending: false, lastRotation: null, daysRemaining: ROTATION_DAYS,
+             active: null, secondsLeft: 0, pending: null, locked: 0, busy: false, showText: false };
+let hideTimer = null, toastTimer = null, wakeLock = null;
+
+function status() {
+  if (st.daysRemaining === 0) return { title: 'EXPIRED', color: 'var(--red)' };
+  if (st.daysRemaining <= 5) return { title: 'EXPIRES SOON', color: 'var(--red)' };
+  if (st.daysRemaining <= 15) return { title: 'ROTATE SOON', color: 'var(--amber)' };
+  return { title: 'ACTIVE', color: 'var(--blue)' };
+}
+const dayStart = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+const fmt = d => d ? d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '—';
+const dueDate = () => st.lastRotation ? new Date(dayStart(st.lastRotation).getTime() + ROTATION_DAYS * 86400000) : null;
 
 async function refresh() {
-  $('standalone').textContent = navigator.standalone ? 'yes' : 'no (Safari)';
-  const ok = !!(window.PublicKeyCredential && navigator.credentials);
-  $('webauthn').textContent = ok ? 'yes' : 'no';
-  $('webauthn').className = ok ? 'ok' : 'bad';
-  const v = await load().catch(() => null);
-  $('saved').textContent = v ? 'yes · ' + new Date(v.saved).toLocaleString() : 'no';
+  st.hasVault = !!(await get('vault'));
+  st.hasStored = !!(await get('active'));
+  st.hasPending = !!(await get('pending'));
+  const t = await get('lastRotation');
+  st.lastRotation = t ? new Date(t) : null;
+  st.locked = (await get('locked')) || 0;
+  if (st.lastRotation) {
+    const elapsed = Math.round((dayStart(new Date()) - dayStart(st.lastRotation)) / 86400000);
+    st.daysRemaining = Math.max(0, ROTATION_DAYS - elapsed);
+  } else st.daysRemaining = ROTATION_DAYS;
 }
-refresh();
+
+// ===========================================================================
+// Actions
+function toast(text) {
+  clearTimeout(toastTimer);
+  $('overlay').querySelector('.toast')?.remove();
+  const el = document.createElement('div'); el.className = 'toast'; el.textContent = text;
+  $('overlay').appendChild(el);
+  toastTimer = setTimeout(() => el.remove(), 2200);
+}
+function fail(e) {
+  if (e instanceof Cancelled) return;          // backed out of Face ID: do nothing
+  sheet('Something went wrong', String(e && e.message || e), [{ label: 'OK', kind: 'sec2' }]);
+}
+async function busy(fn) {
+  if (st.busy) return;
+  st.busy = true; render();
+  try { await fn(); } catch (e) { fail(e); }
+  st.busy = false; render();
+}
+
+const actions = {
+  setupFaceId: () => busy(async () => { await setUpFaceId(); await refresh(); toast('Face ID set up'); }),
+  saveSetup: () => {
+    const pw = $('pw').value, d = $('lastChanged').value;   // read before the screen redraws
+    if (!pw || !d) return;
+    busy(async () => {
+    await put('active', await seal(pw));
+    await put('lastRotation', new Date(d + 'T12:00:00').getTime());
+    await refresh(); toast('Saved and locked behind Face ID');
+  }); },
+  toggleText: () => { st.showText = !st.showText; const i = $('pw'); if (i) i.type = st.showText ? 'text' : 'password'; render(true); },
+  startCountdown: () => {
+    const d = $('lcDate').value; if (!d) return;
+    busy(async () => { await put('lastRotation', new Date(d + 'T12:00:00').getTime()); await refresh(); });
+  },
+  reveal: () => busy(async () => {
+    const priv = await unlockReader();
+    st.active = await open(priv, await get('active'));
+    startAutoHide();
+  }),
+  hide: () => { hide(); render(); },
+  copy: async () => {
+    try { await navigator.clipboard.writeText(st.active); toast('Copied'); } catch (e) { fail(new Error('Could not copy: ' + (e.message || e))); }
+  },
+  generate: () => busy(async () => {
+    const core = [pick(UPPERS), pick(LOWERS), pick(DIGITS), pick(SYMBOLS)];
+    while (core.length < CORE) core.push(pick(ALL));
+    shuffle(core);
+    while (core.length < MIN_LEN) core.push(pick(ALL));
+    const cand = core.join('');
+    await put('pending', await seal(cand));   // kept at once, so a crash can't lose it
+    await setLocked(0);
+    st.pending = cand; st.hasPending = true; keepAwake(true);
+  }),
+  addBlock: () => busy(async () => {
+    if (!canAdd()) return;
+    let c = st.pending; for (let i = 0; i < BLOCK; i++) c += pick(ALL);
+    await updatePending(c);
+  }),
+  removeBlock: () => busy(async () => { if (canRemove()) await updatePending(st.pending.slice(0, -BLOCK)); }),
+  lockBlocks: async () => { if (st.pending) { await setLocked(st.pending.length); render(); } },
+  resume: () => busy(async () => {
+    const priv = await unlockReader();
+    st.pending = await open(priv, await get('pending')); keepAwake(true);
+  }),
+  discard: () => sheet('Discard this new password?',
+      'The generated password is deleted. Your current password stays as it is.',
+      [{ label: 'Discard', kind: 'danger', fn: () => busy(async () => {
+          await del('pending'); await setLocked(0); st.pending = null; st.hasPending = false; keepAwake(false); }) },
+       { label: 'Keep it', kind: 'sec2' }]),
+  confirm: () => sheet('Confirm rotation',
+      `Your new password replaces the stored one and the ${ROTATION_DAYS}-day timer restarts.`,
+      [{ label: `Yes, save & reset ${ROTATION_DAYS} days`, kind: 'danger', fn: () => busy(async () => {
+          await put('active', await seal(st.pending));
+          await del('pending'); await setLocked(0);
+          await put('lastRotation', Date.now());
+          st.pending = null; keepAwake(false); hide(); await refresh();
+          toast(`Saved · timer reset to ${ROTATION_DAYS} days`); }) },
+       { label: 'Not yet', kind: 'sec2' }]),
+};
+
+function pick(set) {                       // unbiased random character
+  const max = 256 - (256 % set.length);
+  for (;;) { const b = rand(1)[0]; if (b < max) return set[b % set.length]; }
+}
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const r = new Uint32Array(1); crypto.getRandomValues(r);
+    const j = r[0] % (i + 1); [a[i], a[j]] = [a[j], a[i]];
+  }
+}
+const canAdd = () => st.pending && st.pending.length + BLOCK <= MAX_LEN;
+const canRemove = () => st.pending && st.pending.length - BLOCK >= Math.max(MIN_LEN, st.locked);
+const canLock = () => st.pending && st.locked < st.pending.length;
+async function setLocked(n) { st.locked = n; if (n) await put('locked', n); else await del('locked'); }
+async function updatePending(c) { await put('pending', await seal(c)); st.pending = c; }
+
+function startAutoHide() {
+  clearInterval(hideTimer); st.secondsLeft = AUTO_HIDE;
+  hideTimer = setInterval(() => { st.secondsLeft--; if (st.secondsLeft <= 0) { hide(); } render(); }, 1000);
+}
+function hide() { clearInterval(hideTimer); st.active = null; st.secondsLeft = 0; }
+
+async function keepAwake(on) {             // keeps the screen on while a new password is shown
+  try {
+    if (on && !wakeLock && navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen');
+    if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch (e) { wakeLock = null; }
+}
+
+// Lock the moment the app leaves the screen. The new password stays sealed; Resume brings it back.
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden) {
+    hide(); st.pending = null; keepAwake(false); $('overlay').innerHTML = '';
+    document.body.insertAdjacentHTML('beforeend', '<div class="shield" id="shield"><div style="font-size:52px">🛡</div>WorkGate</div>');
+  } else {
+    $('shield')?.remove(); await refresh(); render();
+  }
+});
+
+// ===========================================================================
+// Screens
+function blocks(pw, accent, locked) {
+  const chunks = pw.match(/.{1,4}/g) || [];
+  return chunks.map((c, i) => `<div class="blk"><span class="num" style="background:${accent}">${i + 1}</span>
+      <span class="chars">${[...c].map(ch => /[0-9]/.test(ch) ? `<span class="c-d">${esc(ch)}</span>` :
+        /[A-Za-z]/.test(ch) ? esc(ch) : `<span class="c-s">${esc(ch)}</span>`).join('')}</span>
+      <span class="lk" style="color:${(i + 1) * 4 <= locked ? accent : 'var(--sub)'}">${(i + 1) * 4 <= locked ? '🔒' : '🔓'}</span></div>`).join('') +
+    `<div class="legend"><span><i style="background:var(--text)"></i>Letters</span><span><i style="background:var(--blue)"></i>Numbers</span><span><i style="background:var(--red)"></i>Symbols</span></div>`;
+}
+
+function render(keepInputs) {
+  const s = status(), today = new Date().toISOString().slice(0, 10);
+  const progress = st.hasStored ? st.daysRemaining / ROTATION_DAYS : 1, C = 2 * Math.PI * 52;
+  const saved = keepInputs && $('pw') ? { pw: $('pw').value, d: $('lastChanged').value } : null;
+  let html = `<div class="hdr"><div class="ic">🛡</div><div><div class="t">WorkGate</div><div class="s">CREDENTIAL ROTATION</div></div>
+    ${st.hasStored ? `<span class="pill" style="background:${s.color}">${s.title}</span>` : ''}</div><main>`;
+
+  html += `<div class="card status"><div class="ring"><svg width="128" height="128">
+      <circle cx="64" cy="64" r="52" fill="none" stroke="var(--fill)" stroke-width="12"/>
+      <circle cx="64" cy="64" r="52" fill="none" stroke="${st.hasStored ? s.color : 'var(--stroke)'}" stroke-width="12"
+        stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - progress)}"/></svg>
+      <div class="n"><b>${st.daysRemaining}</b><span>DAYS LEFT</span></div></div>
+    <div class="info"><div><div class="l">NEXT ROTATION</div><div class="v">${fmt(dueDate())}</div></div>
+      <div><div class="l">LAST ROTATED</div><div class="v">${fmt(st.lastRotation)}</div></div>
+      <div><div class="l">CYCLE</div><div class="v">${ROTATION_DAYS} days</div></div></div></div>`;
+
+  if (!st.hasVault) {
+    html += `<div class="card"><div class="sec"><span>SET UP FACE ID</span></div>
+      <div class="muted">WorkGate locks your password behind Face ID on this phone. Face ID asks twice: once to make the passkey, once to set the lock.</div>
+      <div class="row2"><button class="btn" data-act="setupFaceId" ${st.busy ? 'disabled' : ''}>Set up Face ID</button></div></div>`;
+  } else if (!st.hasStored) {
+    html += `<div class="card"><div class="sec"><span>SET UP</span></div>
+      <div class="muted">Enter the password your work portal currently uses. It's stored on this phone only, locked behind Face ID.</div>
+      <label class="f">CURRENT PORTAL PASSWORD</label>
+      <div class="inp"><input id="pw" type="${st.showText ? 'text' : 'password'}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <button class="eye" data-act="toggleText">${st.showText ? '🙈' : '👁'}</button></div>
+      <label class="f">LAST CHANGED</label><input id="lastChanged" type="date" max="${today}" value="${today}">
+      <div class="row2"><button class="btn" data-act="saveSetup" ${st.busy ? 'disabled' : ''}>Save</button></div></div>`;
+  } else {
+    if (!st.lastRotation) {
+      html += `<div class="card"><div class="sec"><span>START THE TIMER</span></div>
+        <div class="muted">Your password is saved, but the date you last changed it wasn't. Pick it so the ${ROTATION_DAYS}-day countdown is accurate.</div>
+        <label class="f">LAST CHANGED</label><input id="lcDate" type="date" max="${today}" value="${today}">
+        <div class="row2"><button class="btn" data-act="startCountdown">Start countdown</button></div></div>`;
+    }
+    html += `<div class="card"><div class="sec"><span>PORTAL PASSWORD</span><span>${st.active ? `Hides in ${st.secondsLeft}s` : ''}</span></div>`;
+    html += st.active ? blocks(st.active, 'var(--blue)', 0) +
+        `<div class="row2"><button class="btn sec2" data-act="copy">⧉ Copy</button><button class="btn" data-act="hide">Hide</button></div>`
+      : `<div class="locked"><div class="big">🔒</div><b>Locked behind Face ID</b><div class="muted">Authenticate to reveal your current password</div></div>
+         <button class="btn" data-act="reveal" ${st.busy ? 'disabled' : ''}>Scan Face ID to Read</button>`;
+    html += `</div><div class="card">`;
+    if (st.pending) {
+      html += `<div class="sec"><span>ROTATION IN PROGRESS</span></div>
+        <div class="step"><span class="sn">1</span><span>Type this new password into your work portal.</span></div>
+        ${blocks(st.pending, 'var(--red)', st.locked)}
+        <div class="row3"><button class="btn sec2" data-act="addBlock" ${canAdd() ? '' : 'disabled'}>+ Add 4</button>
+          <button class="btn sec2" data-act="removeBlock" ${canRemove() ? '' : 'disabled'}>− Remove 4</button>
+          <button class="btn sec2" data-act="lockBlocks" ${canLock() ? '' : 'disabled'}>🔒 Lock</button></div>
+        <div class="note">Rows 1–3 are the required 12 characters. Add a block if the portal wants more; tap Lock once you've typed the blocks so they can't change.</div>
+        <div class="step"><span class="sn">2</span><span>Confirm only after the portal has accepted it. Nothing is replaced until then.</span></div>
+        <div class="row2"><button class="btn sec2" data-act="discard">Discard</button><button class="btn danger" data-act="confirm">Portal accepted it</button></div>`;
+    } else if (st.hasPending) {
+      html += `<div class="sec"><span>UNFINISHED ROTATION</span></div>
+        <div class="muted">A new password was generated but never confirmed. If you already changed it on the portal, resume to finish saving it.</div>
+        <div class="row2"><button class="btn sec2" data-act="discard">Discard</button><button class="btn" data-act="resume" ${st.busy ? 'disabled' : ''}>Resume with Face ID</button></div>`;
+    } else {
+      html += `<div class="sec"><span>ROTATE</span></div>
+        <div class="muted">Generates a ${MIN_LEN}-character password in blocks of ${BLOCK}, and you can add more blocks if the portal needs a longer one. It avoids look-alike characters and is held safely until you confirm the portal accepted it.</div>
+        <div class="row2"><button class="btn ${st.daysRemaining <= 5 ? 'danger' : 'sec2'}" data-act="generate" ${st.busy ? 'disabled' : ''}>⟳ Generate new password</button></div>`;
+    }
+    html += `</div>`;
+  }
+  html += `</main>`;
+  $('app').innerHTML = html;
+  if (saved) { $('pw').value = saved.pw; $('lastChanged').value = saved.d; }
+}
+
+function sheet(title, msg, buttons) {
+  $('overlay').innerHTML = `<div class="modal"><div class="sheet"><h3>${esc(title)}</h3><div class="muted">${esc(msg)}</div>
+    ${buttons.map((b, i) => `<div class="row2"><button class="btn ${b.kind || ''}" data-sheet="${i}">${esc(b.label)}</button></div>`).join('')}</div></div>`;
+  $('overlay').querySelectorAll('[data-sheet]').forEach(el => el.onclick = () => {
+    const b = buttons[+el.dataset.sheet]; $('overlay').innerHTML = ''; if (b.fn) b.fn();
+  });
+}
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
+  const fn = actions[el.dataset.act]; if (fn) fn();
+});
+
+(async () => {
+  try { await refresh(); render(); }
+  catch (e) { $('app').innerHTML = `<main><div class="card">Storage on this phone is not available: ${esc(e.message || e)}</div></main>`; }
+})();
 </script>
 </body>
 </html>
